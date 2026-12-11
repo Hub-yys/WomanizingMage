@@ -99,6 +99,19 @@ func meta_text(key: String, fallback: String = "") -> String:
 	return String(v) if v != null else fallback
 
 
+## 取角色「当前该用的立绘 id」。
+## 支持 portrait_alt：剧情把 flag 置位后自动换另一版（丝碧的胎记→无瑕）。
+func portrait_id(who: String) -> String:
+	var cd := char_data(who)
+	var alt := String(cd.get("portrait_alt", ""))
+	if alt != "":
+		var key := "portrait_alt_" + who
+		if bool(GameState.flags.get(key, false)):
+			return alt
+	var base := String(cd.get("portrait", who))
+	return base if base != "" else who
+
+
 func item_name(id: String) -> String:
 	return String(items.get(id, {}).get("name", id))
 

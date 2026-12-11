@@ -539,7 +539,7 @@ func _tip_hide() -> void:
 
 func _art_of(tab: int, id: String) -> Texture2D:
 	match tab:
-		Tab.CHAR: return G.tex(G.P_PORTRAIT() + id + ".png")
+		Tab.CHAR: return G.tex(G.P_PORTRAIT() + Story.portrait_id(id) + ".png")
 		Tab.ITEM: return G.tex(G.P_ITEMS() + id + ".png")
 		Tab.PLACE: return G.tex(G.P_BG() + id + ".png")
 	return null

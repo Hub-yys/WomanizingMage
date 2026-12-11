@@ -531,19 +531,6 @@
      "x": "别死在里面。我要亲手。"
     },
     {
-     "t": "exit",
-     "who": "long_linger"
-    },
-    {
-     "t": "d",
-     "who": "knight_gareth",
-     "x": "她恨你，恨得很有规矩。走吧。锁我亲自上。"
-    },
-    {
-     "t": "exit",
-     "who": "knight_gareth"
-    },
-    {
      "t": "goto",
      "act": "act_04_prison"
     }

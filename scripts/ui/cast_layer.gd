@@ -14,9 +14,14 @@ const SIDE_X := {"L": 0.235, "R": 0.765}
 ## 全身站绘：0.97 —— 头顶留一点空，脚落到画面底（被对话框挡住一部分，
 ## 这是视觉小说的标准摆法：人物"站在"框后，而不是浮在框上）。
 ## 旧的半身图（武侠包）用 0.92 也成立，所以这里对两种都安全。
-const PORTRAIT_H_RATIO := 0.97
+## 立绘高度 / 画面高。
+## 之前 0.97 时人物几乎顶满画面，但对话框盖住下方 30%，
+## 结果脸被压到对话框里（截图里冷幽幽只露出半张脸）。
+## 0.84 让全身立绘的**头部**落在对话框上方的安全区，脚仍在框后。
+const PORTRAIT_H_RATIO := 0.84
 ## 立绘底边相对画面底的比例。1.0 = 脚正好落在画面底。
-const BOTTOM_Y := 1.0
+## 底边位置：0.97 —— 脚刚好压在对话框上沿之后，不悬空也不被完全盖住
+const BOTTOM_Y := 0.97
 ## 立绘宽度上限（相对画面宽），防止超宽人物挤掉另一侧
 const MAX_W_RATIO := 0.34
 const ACTIVE_TINT := Color(1, 1, 1)
@@ -55,7 +60,7 @@ func enter(who: String, side: String, fx: String) -> void:
 	if occupant != "":
 		leave(occupant)
 
-	var tex := G.tex(G.P_PORTRAIT() + who_s + ".png")
+	var tex := G.tex(G.P_PORTRAIT() + Story.portrait_id(who_s) + ".png")
 	var node: Control
 	if tex != null:
 		var tr := TextureRect.new()
