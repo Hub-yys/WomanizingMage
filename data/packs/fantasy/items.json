@@ -1,0 +1,82 @@
+{
+  "cracked_wand": {
+    "name": "裂缝魔杖",
+    "type": "weapon",
+    "icon": "wand",
+    "rarity": "粗劣",
+    "chapter": "ch01",
+    "desc": "木头裂着缝，杖头缠了几圈铜丝。鲍勃赊给你的第一根，说能用就成。你捏住杖身，铜丝烫了一下——屋里的空气往杖头聚。",
+    "effect": "精神力的导体。本身不含魔力，全靠持杖者灌注。",
+    "source": "游商鲍勃赊给你，三十金币记账"
+  },
+  "gold_pouch": {
+    "name": "赊账钱袋",
+    "type": "money",
+    "icon": "pouch",
+    "rarity": "普通",
+    "chapter": "ch01",
+    "desc": "原主西门宇赊账用的钱袋，袋口绣着一枚歪了的家徽。里面剩下的金币数不清楚——因为每一枚都记在别人账上。",
+    "effect": "购买力，也是麻烦的来源。",
+    "source": "西门家的旧物"
+  },
+  "bread": {
+    "name": "一袋面包",
+    "type": "consumable",
+    "icon": "bread",
+    "rarity": "普通",
+    "chapter": "ch01",
+    "desc": "码头抢来的那袋。你没吃完，塞回给了摊主。他说「抢东西还留钱？」，你说不算抢。",
+    "effect": "恢复少量体力。真正的作用是让人记住你不是原来那个人。",
+    "source": "码头摊子"
+  },
+  "broken_sword": {
+    "name": "无锋断剑",
+    "type": "weapon",
+    "icon": "sword",
+    "rarity": "遗物",
+    "chapter": "ch01",
+    "desc": "西门宇挂在腰上的旧剑，没开刃，形制是帝国制式。龙一抽出来横放在王殿地砖上时，全殿都安静了。",
+    "effect": "象征物。它的重量不在剑身，在递出去的那个动作。",
+    "source": "西门宇的旧物，在王殿当众交出"
+  },
+  "iron_cleaver": {
+    "name": "厚背短刀",
+    "type": "weapon",
+    "icon": "cleaver",
+    "rarity": "粗劣",
+    "chapter": "ch01",
+    "desc": "疤头扛在肩上的那把。刀背厚得能当锤子用，砍人之前他先笑。",
+    "effect": "劈砍，无魔法加成。",
+    "source": "码头恶霸疤头"
+  },
+  "crescent_pendant": {
+    "name": "新月坠",
+    "type": "accessory",
+    "icon": "pendant",
+    "rarity": "稀有",
+    "chapter": "ch01",
+    "desc": "冷幽幽喉间那枚银坠，弯月形，月尖朝着自己的心口。黑暗教会的信物，也是一种归属的标记。",
+    "effect": "黑暗教会成员身份象征，对同门有威慑也有庇护。",
+    "source": "幽冥圣女冷幽幽"
+  },
+  "academy_badge": {
+    "name": "圣魔学院徽章",
+    "type": "accessory",
+    "icon": "badge",
+    "rarity": "普通",
+    "chapter": "ch01",
+    "desc": "入学那天发的铜牌，正面是七系图腾围成的环，背面刻着名字。奥丁大法师亲手递给你的。",
+    "effect": "学院通行凭证。进出藏书楼、旁听高阶课都靠它。",
+    "source": "圣魔学院院长奥丁"
+  },
+  "runed_chain": {
+    "name": "符文锁链",
+    "type": "key",
+    "icon": "chain",
+    "rarity": "稀有",
+    "chapter": "ch01",
+    "desc": "锁在旧塔地牢的三道铁链，末端钉进石壁，锁上刻满符文。碰一下凉到骨头里。帝国的规格，对付魔法师用的。",
+    "effect": "压制被锁者的魔力流动。挣得开链子，挣不开时间。",
+    "source": "帝国骑士团"
+  }
+}

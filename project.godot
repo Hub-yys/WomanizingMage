@@ -1,0 +1,56 @@
+; 《凤凰·逸剑风云决》 Godot 4.7 工程配置
+; 窗口尺寸不在这里写死 —— 由 scripts/core/golden_geometry.gd 在启动时按屏幕算
+
+config_version=5
+
+[application]
+
+config/name="凤凰·逸剑风云决"
+config/description="国风武侠 SLG —— 纯对话推进剧情 + 好感养成"
+run/main_scene="res://scenes/Boot.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://assets/ui/icon.png"
+boot_splash/bg_color=Color(0.043, 0.047, 0.055, 1)
+boot_splash/show_image=false
+
+[autoload]
+
+G="*res://scripts/core/g.gd"
+GameState="*res://scripts/core/game_state.gd"
+Story="*res://scripts/core/story.gd"
+SaveSys="*res://scripts/core/save_sys.gd"
+Audio="*res://scripts/core/audio.gd"
+I18n="*res://scripts/core/i18n.gd"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/size/resizable=true
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/size/mode=0
+
+[gui]
+
+theme/default_font_multichannel_signed_distance_field=true
+theme/default_font_hinting=1
+theme/default_font_subpixel_positioning=1
+theme/default_font_antialiasing=1
+
+[importer_defaults]
+
+texture={
+"mipmaps/generate": true,
+"process/fix_alpha_border": true
+}
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=1
+anti_aliasing/quality/msaa_2d=2
+environment/defaults/default_clear_color=Color(0.043, 0.047, 0.055, 1)
+
+[filesystem]
+
+import/fbx2gltf/enabled=false

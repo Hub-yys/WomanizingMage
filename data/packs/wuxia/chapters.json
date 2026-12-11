@@ -1,0 +1,9 @@
+[
+  {
+    "id": "ch01",
+    "title": "第一章 · 梧桐村",
+    "subtitle": "雨夜醒来",
+    "file": "res://data/story/ch01.json",
+    "shows": ["雨夜", "破庙"]
+  }
+]

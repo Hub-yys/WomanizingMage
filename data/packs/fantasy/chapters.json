@@ -1,0 +1,9 @@
+[
+  {
+    "id": "ch01",
+    "title": "第一章 · 苍澜学院",
+    "subtitle": "雷击之后",
+    "file": "res://data/packs/fantasy/story/ch01.json",
+    "shows": ["苍澜大陆", "圣魔学院"]
+  }
+]

@@ -1,0 +1,94 @@
+== 文件 ==
+D:/DeepSeek Work/phoenix/data/story/ch01.json
+字节数=22629  BOM=False  UTF8解码=True
+
+== 各幕节点数 ==
+act_01_wake    破庙·雨夜    bg=shrine_night    bgm=quiet  nodes=16
+act_02_jiang   武当弃徒     bg=shrine_night    bgm=tense  nodes=28
+act_03_village 梧桐村      bg=village_day     bgm=main   nodes=46
+act_04_xiaotong 江小彤      bg=village_day     bgm=quiet  nodes=23
+act_05_forest  村后树林     bg=forest_autumn   bgm=quiet  nodes=23
+act_06_night   夜袭       bg=village_dusk    bgm=tense  nodes=44
+act_07_jiu     托孤       bg=liubo_home      bgm=sorrow nodes=27
+act_08_end     上山       bg=village_day     bgm=quiet  nodes=13
+总计 = 220  (要求 180~220: PASS)
+
+== 节点类型分布 ==
+  d        73
+  n        34
+  ent      20
+  exit     20
+  bg       15
+  sfx      15
+  codex    11
+  bgm      9
+  goto     7
+  shake    4
+  flash    3
+  act      3
+  aff      3
+  wait     2
+  end      1
+  choice 节点数 = 0  (必须为 0)
+
+== 白名单校验 ==
+  所有 who/bg/sfx/bgm 在白名单内: PASS
+  错误数 = 0
+
+== 三处 act 姿态（无分支） ==
+act_02_jiang 节点#17  影响角色=jiang_yinfeng
+  opts 数=3 keys=['ask', 'listen', 'strike']
+   [ask/追问] aff={'jiang_yinfeng': 2} dao={'ren': 1}
+      玩家: 你认得这柄剑？你到底是谁？
+      回应: 问得好。可惜名字这东西，说出来就先脏一半。走吧，你的伤比你的问题要紧。
+   [listen/倾听] aff={'jiang_yinfeng': 2} dao={'xia': 2}
+      玩家: （不说话，只看着他的眼睛）
+      回应: 你不问，是怕我编瞎话。也好，省我一口唾沫。扶着墙，跟我走。
+   [strike/出手] aff={'jiang_yinfeng': 2} dao={'kuang': 2}
+      玩家: （断剑一翻，直指他喉结）
+      回应: 剑尖离我喉咙只差半寸，你手很稳。可惜心是乱的——乱心的人，活不过今夜。
+  紧跟 aff: who=jiang_yinfeng v=2  与 opts 数值一致=True
+  差异化回应: 3 句互不相同 = True
+
+act_04_xiaotong 节点#13  影响角色=jiang_xiaotong
+  opts 数=3 keys=['ask', 'listen', 'strike']
+   [ask/追问] aff={'jiang_xiaotong': 2} dao={'ren': 1}
+      玩家: 那你爹平时都教你什么？
+      回应: 他教我认路、认药、认人。认人最难，他说我还没学会。
+   [listen/倾听] aff={'jiang_xiaotong': 2} dao={'xia': 1}
+      玩家: （把床边的板凳拍干净，让她坐近一点）
+      回应: 你不说话的时候，跟我爹一样。大人不说话，都在想很远的事。
+   [strike/出手] aff={'jiang_xiaotong': 2} dao={'kuang': 2}
+      玩家: （伸手弹了一下她的额头）
+      回应: 哎哟！你弹我！……好，那你就是我们家的人了，我爹也弹我。
+  紧跟 aff: who=jiang_xiaotong v=2  与 opts 数值一致=True
+  差异化回应: 3 句互不相同 = True
+
+act_07_jiu 节点#11  影响角色=jiang_yinfeng
+  opts 数=3 keys=['ask', 'listen', 'strike']
+   [ask/追问] aff={'jiang_yinfeng': 3} dao={'ren': 2}
+      玩家: 你到底是谁？为什么武当说你已经不是武当的人？
+      回应: 问到底……你这脾气，跟我当年一样。答案在武当，不在我这张嘴里。
+   [listen/倾听] aff={'jiang_yinfeng': 3} dao={'xia': 2}
+      玩家: （跪下来，什么也不问，只听他把话说完）
+      回应: 好。你就这么听着。听人把话说完，是这世上最难的功夫。
+   [strike/出手] aff={'jiang_yinfeng': 3} dao={'kuang': 3}
+      玩家: （握紧断剑站起来）我这就去把独眼豹的头提回来。
+      回应: 站住。你要杀人，先得有命回来。答应我，先送她上山。
+  紧跟 aff: who=jiang_yinfeng v=3  与 opts 数值一致=True
+  差异化回应: 3 句互不相同 = True
+
+== codex 覆盖 ==
+  codex 总数=11: ['shan_zei', 'jiang_yinfeng', 'liu_bo', 'a_he', 'lao_tie', 'yao_po', 'xiao_er', 'sun_sao', 'jiang_xiaotong', 'du_yan_bao', 'yao_ji']
+  有台词的角色=11: ['a_he', 'du_yan_bao', 'jiang_xiaotong', 'jiang_yinfeng', 'lao_tie', 'liu_bo', 'shan_zei', 'sun_sao', 'xiao_er', 'yao_ji', 'yao_po']
+  未被 codex 覆盖的说话角色 = []
+
+== 立绘调度（同时最多 2 人 L/R） ==
+  act_01_wake: OK
+  act_02_jiang: OK
+  act_03_village: OK
+  act_04_xiaotong: OK
+  act_05_forest: OK
+  act_06_night: OK
+  act_07_jiu: OK
+  act_08_end: OK

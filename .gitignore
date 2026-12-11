@@ -1,0 +1,23 @@
+# Godot 生成物
+.godot/
+*.translation
+export.cfg
+export_presets.cfg
+
+# 中间产物 / 临时素材（可由 tools/ 重建）
+assets/_raw*/
+assets/_full_raw*/
+assets/_full_proc*/
+out_shots/
+tmp/
+_tmp/
+
+# 系统
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# 编辑器
+.idea/
+.vscode/
+*.swp

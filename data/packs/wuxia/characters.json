@@ -1,0 +1,152 @@
+{
+  "yuwen_yi": {
+    "name": "宇文逸",
+    "title": "关外少年",
+    "portrait": "yuwen_yi",
+    "color": "#E8DCC8",
+    "faction": "未入门",
+    "age": "十七",
+    "affinity": false,
+    "codex": "辽城人。经伯伯引荐初上镖路，第一趟便撞上天龙帮的埋伏，同行的都死了，只他一个被武当掌门清虚道长救下。醒来时怀里只剩半截断剑，和一身去不掉的寒毒。"
+  },
+  "jiang_yinfeng": {
+    "name": "江吟风",
+    "title": "武当弃徒",
+    "portrait": "jiang_yinfeng",
+    "color": "#9FB4C8",
+    "faction": "武当（已除名）",
+    "age": "四十一",
+    "affinity": true,
+    "codex": "用剑的人。剑鞘旧得发亮，话少，笑更少。二十年前因一件被人按下不提的旧事自请除名，从此在梧桐村结庐。他救过你一次，没打算要你谢。"
+  },
+  "jiang_xiaotong": {
+    "name": "江小彤",
+    "title": "江家小女",
+    "portrait": "jiang_xiaotong",
+    "color": "#E8B45C",
+    "faction": "梧桐村",
+    "age": "八",
+    "affinity": true,
+    "codex": "江吟风的女儿。双丫髻，绑着褪了色的红头绳，说话像炒豆子。会背三首剑诀，会拿木剑砍狗尾巴草，砍得很准。"
+  },
+  "yao_ji": {
+    "name": "瑶姬",
+    "title": "红衣刀客",
+    "portrait": "yao_ji",
+    "color": "#D8484A",
+    "faction": "不明",
+    "age": "二十上下",
+    "affinity": true,
+    "codex": "夜袭那晚从山贼背后走进来的红衣少女。一柄弯刀，出手比说话快。没人知道她为什么恰好出现在那里，也没人敢问。"
+  },
+  "mo_wen": {
+    "name": "莫问",
+    "title": "武当首徒",
+    "portrait": "mo_wen",
+    "color": "#B8C4CE",
+    "faction": "武当",
+    "age": "二十八",
+    "affinity": true,
+    "codex": "清虚道长养大的弟子，剑名无尘。话不多，看人极准。他从不劝人，只把该说的说一遍，剩下的让人自己想。"
+  },
+  "ouyang_xue": {
+    "name": "欧阳雪",
+    "title": "名剑山庄之女",
+    "portrait": "ouyang_xue",
+    "color": "#8FC4B0",
+    "faction": "名剑山庄",
+    "age": "十九",
+    "affinity": true,
+    "codex": "江南名剑山庄的掌上明珠。剑法比庄里多数客卿都好，却偏说自己只是照着剑谱练的。温声细语，转身就能一剑封喉。"
+  },
+  "qingxu": {
+    "name": "清虚道长",
+    "title": "武当掌门",
+    "portrait": "qingxu",
+    "color": "#C8C4B0",
+    "faction": "武当",
+    "age": "六十八",
+    "affinity": true,
+    "codex": "救下你的人。白须垂胸，眼神比年纪活得更久。他说收徒要看的不只是根骨，还有人在最疼的时候选了哪条路。"
+  },
+  "liu_bo": {
+    "name": "柳伯",
+    "title": "梧桐村村长",
+    "portrait": "liu_bo",
+    "color": "#C0A070",
+    "faction": "梧桐村",
+    "age": "六十五",
+    "affinity": true,
+    "codex": "拄着一根榆木拐，在梧桐村做了三十年村长。谁家鸡丢了，谁家媳妇生了，他记得比自己生日还清。走路很慢，说话很慢，做决定很快。"
+  },
+  "a_he": {
+    "name": "阿禾",
+    "title": "村中小童",
+    "portrait": "a_he",
+    "color": "#D85040",
+    "faction": "梧桐村",
+    "age": "九",
+    "affinity": true,
+    "codex": "永远第一个跑过来看热闹的小孩。双丫髻，红布衫，袖口永远有洞。能一口气数清村里所有狗的名字。"
+  },
+  "lao_tie": {
+    "name": "老铁",
+    "title": "村中铁匠",
+    "portrait": "lao_tie",
+    "color": "#C07850",
+    "faction": "梧桐村",
+    "age": "四十四",
+    "affinity": true,
+    "codex": "光着膀子打铁二十年，左臂上那道疤是自己锤子砸的。说话直，不认错，认得出一柄好剑——却认不出断水剑的来路。"
+  },
+  "yao_po": {
+    "name": "药婆",
+    "title": "村中药师",
+    "portrait": "yao_po",
+    "color": "#A08868",
+    "faction": "梧桐村",
+    "age": "六十",
+    "affinity": true,
+    "codex": "背一只磨破的药篓，走遍梧桐村周围的山。她说寒毒这病「城里的大夫叫它绝症，我只叫它麻烦」。"
+  },
+  "xiao_er": {
+    "name": "小二",
+    "title": "梧桐客栈",
+    "portrait": "xiao_er",
+    "color": "#D8DCE0",
+    "faction": "梧桐村",
+    "age": "二十",
+    "affinity": true,
+    "codex": "肩上搭着白毛巾，站在柜台后头二十年——不，他今年才二十岁，是这地方的消息集散地。"
+  },
+  "sun_sao": {
+    "name": "孙嫂",
+    "title": "村里妇人",
+    "portrait": "sun_sao",
+    "color": "#7C9CC0",
+    "faction": "梧桐村",
+    "age": "三十二",
+    "affinity": true,
+    "codex": "在河边洗衣裳，洗完就着水照一照额头上的汗。说话快，笑得也快，教人一眼就知道这村子还活着。"
+  },
+  "du_yan_bao": {
+    "name": "独眼豹",
+    "title": "山贼头目",
+    "portrait": "du_yan_bao",
+    "color": "#C0392B",
+    "faction": "碗子山",
+    "age": "三十八",
+    "affinity": false,
+    "codex": "左眼一道从上到下的旧疤，右眼换成了黑布。使两把厚背短刀，砍人之前先笑。他劫村子不是因为穷，是因为有人出钱。"
+  },
+  "shan_zei": {
+    "name": "山贼",
+    "title": "碗子山喽啰",
+    "portrait": "shan_zei",
+    "color": "#8A7460",
+    "faction": "碗子山",
+    "age": "不定",
+    "affinity": false,
+    "codex": "刀不快，人多。真正可怕的地方是他们从没把杀人当回事。"
+  }
+}
