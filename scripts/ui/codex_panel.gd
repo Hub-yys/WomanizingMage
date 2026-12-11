@@ -15,8 +15,12 @@ signal closed
 
 enum Tab { CHAR, ITEM, PLACE }
 
-const CARD_W := 168.0
-const CARD_H := 208.0
+## 卡片「上立绘 / 下名称」两段式。
+## 规范要求立绘区 ≥ 卡片高 75%，所以 220 里留 52 给名称（76.4%）。
+const CARD_W := 176.0
+const CARD_H := 220.0
+const NAME_H := 52.0
+const CARD_PAD := 8.0
 
 var _root: VBoxContainer
 var _title_row: HBoxContainer
@@ -46,6 +50,9 @@ var _tip_title: Label
 var _tip_body: RichTextLabel
 var _tip_id := ""
 var _tip_tab := Tab.CHAR
+var _tip_pending: Dictionary = {}
+var _tip_gen := 0
+const TIP_DELAY := 0.15
 
 
 func _ready() -> void:
@@ -113,7 +120,6 @@ func _build() -> void:
 	grid_wrap.add_child(_scroll)
 
 	_grid = GridContainer.new()
-	_grid.columns = 4
 	_grid.add_theme_constant_override("h_separation", 12)
 	_grid.add_theme_constant_override("v_separation", 12)
 	_scroll.add_child(_grid)
@@ -273,6 +279,11 @@ func _relayout() -> void:
 	_root.size = Vector2(maxf(real.x, item_w), real.y)
 	_root.position = ((vp - _root.size) * 0.5).round()
 
+	# 列数从同一个 item_width 推导（规范 §6.3.3.1：不得另算一套宽度）
+	var usable := item_w - 24.0
+	var cols := int(floor((usable + 12.0) / (CARD_W + 12.0)))
+	_grid.columns = clampi(cols, 2, 6)
+
 	if _detail != null and _detail.visible:
 		_detail.queue_sort()
 		await get_tree().process_frame
@@ -417,11 +428,11 @@ func _card(tab: int, id: String) -> Control:
 	b.add_child(col)
 
 	var pic := TextureRect.new()
-	pic.custom_minimum_size = Vector2(CARD_W - 16, CARD_H - 62)
+	pic.custom_minimum_size = Vector2(CARD_W - CARD_PAD * 2, CARD_H - NAME_H)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	pic.mouse_filter = Control.MOUSE_FILTER_STOP
-	pic.mouse_entered.connect(_tip_show.bind(tab, id, unlocked, pic))
+	pic.mouse_entered.connect(_tip_hover.bind(tab, id, unlocked, pic))
 	pic.mouse_exited.connect(_tip_hide)
 	var tex := _art_of(tab, id)
 	if tex != null and unlocked:
@@ -454,7 +465,21 @@ func _hover_card(b: Button, in_: bool) -> void:
 
 
 # --------------------------------------------------------------- 悬停浮层
-func _tip_show(tab: int, id: String, unlocked: bool, anchor: Control) -> void:
+## 悬浮触发：0.15s 延迟再显示，避免鼠标划过时浮层闪成一串
+func _tip_hover(tab: int, id: String, unlocked: bool, anchor: Control) -> void:
+	_tip_pending = {"tab": tab, "id": id, "ok": unlocked, "anchor": anchor}
+	_tip_gen += 1
+	var gen := _tip_gen
+	await get_tree().create_timer(TIP_DELAY).timeout
+	if gen != _tip_gen or _tip_pending.is_empty():
+		return
+	var p: Dictionary = _tip_pending
+	_tip_show(int(p["tab"]), String(p["id"]), bool(p["ok"]), p["anchor"] as Control,
+		get_viewport().get_mouse_position())
+
+
+func _tip_show(tab: int, id: String, unlocked: bool, anchor: Control,
+		mouse_pos: Vector2) -> void:
 	_tip_id = id
 	_tip_tab = tab as Tab
 	if not unlocked:
@@ -492,17 +517,23 @@ func _tip_show(tab: int, id: String, unlocked: bool, anchor: Control) -> void:
 	sz.x = clampf(sz.x, 260.0, min(420.0, vp.x * 0.34))
 	_tip.size = sz
 
-	# 贴在卡片右侧；越界就翻到左侧
-	var gpos := anchor.get_global_rect().position
-	var x := gpos.x + anchor.size.x + 12
-	var y := clampf(gpos.y, 12.0, vp.y - sz.y - 12.0)
-	if x + sz.x > vp.x - 12:
-		x = gpos.x - sz.x - 12
-	_tip.position = Vector2(maxf(12.0, x), y)
+	# 跟随鼠标：默认在光标右下方；贴边时自动翻转到左/上
+	var margin := 16.0
+	var x := mouse_pos.x + margin
+	var y := mouse_pos.y + margin
+	if x + sz.x > vp.x - margin:
+		x = mouse_pos.x - sz.x - margin      # 右侧不够 → 翻到左边
+	if y + sz.y > vp.y - margin:
+		y = mouse_pos.y - sz.y - margin      # 下方不够 → 翻到上边
+	_tip.position = Vector2(
+		clampf(x, margin, maxf(margin, vp.x - sz.x - margin)),
+		clampf(y, margin, maxf(margin, vp.y - sz.y - margin)))
 
 
 func _tip_hide() -> void:
 	_tip_id = ""
+	_tip_pending = {}
+	_tip_gen += 1          # 让未到期的延迟显示失效
 	_tip.visible = false
 
 
