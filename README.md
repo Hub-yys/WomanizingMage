@@ -18,7 +18,7 @@ run_demo.bat
 或用 Godot 打开本目录：
 
 ```bat
-"D:\Godot\Godot_v4.7.2-stable_win64.exe" --path "D:\GitHub Project\Phoenix"
+"D:\Godot\Godot_v4.7.2-stable_win64.exe" --path "D:\GitHub Project\WomanizingMage"
 ```
 
 | 键 | 作用 |
@@ -28,6 +28,27 @@ run_demo.bat
 | `L` | 回顾已读台词 |
 | `F5` | 存档 |
 | `Esc` | 菜单 |
+
+### 在 IDE 里跑（推荐）
+
+工程自带 `.idea/runConfigurations/_game.xml`，用 JetBrains IDE 打开本目录后，
+右上角运行配置下拉里直接有这 9 项：
+
+| 配置 | 作用 |
+|---|---|
+| **▶ 运行游戏** | 默认项：带窗口启动游戏 |
+| ▶ 运行游戏（控制台） | 同上，但 `print` / 报错会打到 IDE 面板 |
+| ⚙ 打开编辑器 | 启动 Godot 编辑器 |
+| **⟳ 导入资源** | **首次打开项目必须先跑这个** |
+| ✓ 验收 WalkTest (67) | 主流程 67 条断言 |
+| ✓ 验收 CodexShot (19) | 图鉴 19 条断言 |
+| ⌘ 检查脚本 | 只查语法，20 个 .gd 全过 |
+| ⇩ 导入立绘 (Qoder) | 把 Qoder 出的图转成游戏立绘 |
+| ⇩ 重生成 UI + 图标 | 重新生成九宫格与道具图标 |
+
+> ⚠️ **首次打开项目，或者别人刚 clone 下来，必须先跑「⟳ 导入资源」。**
+> 不做这一步，`.godot/` 里没有全局类缓存，所有 `class_name` 都会报
+> `Could not find type "BgLayer"` 之类的假错误 —— 不是代码坏了。
 
 ---
 
@@ -182,7 +203,7 @@ Game
 ## 目录
 
 ```
-Phoenix/
+WomanizingMage/
   project.godot
   run_demo.bat
   scenes/                 Boot / Title / Game

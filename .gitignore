@@ -18,6 +18,11 @@ Thumbs.db
 desktop.ini
 
 # 编辑器
-.idea/
+# .idea 下的**运行配置**要跟仓库走（启动项是团队共享的），
+# 其余 IDE 本地状态仍然忽略。
+.idea/*
+!.idea/runConfigurations/
+.idea/workspace.xml
+.idea/shelf/
 .vscode/
 *.swp
