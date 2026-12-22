@@ -1,0 +1,5 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="true" type="CLionExternalRunConfiguration" factoryName="Application" PROGRAM_PARAMS="--path &quot;$PROJECT_DIR$&quot;" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" WORKING_DIR="$PROJECT_DIR$" PASS_PARENT_ENVS_2="true" RUN_PATH="$PROJECT_DIR$/../../Godot/Godot_v4.7.2-stable_win64.exe">
+    <method v="2" />
+  </configuration>
+</component>
