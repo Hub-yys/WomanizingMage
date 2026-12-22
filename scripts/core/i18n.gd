@@ -34,7 +34,7 @@ const STRINGS := {
 	"hud_save": {"zh": "存档", "en": "Save"},
 	"hud_auto": {"zh": "自动", "en": "Auto"},
 	"hud_log": {"zh": "回顾", "en": "Log"},
-	"hint_continue": {"zh": "空格 / 单击 继续", "en": "Space / Click to continue"},
+	"hint_continue": {"zh": "空格 / 单击 继续 · 按住 Ctrl 快进", "en": "Space / Click · Hold Ctrl to skip"},
 	"hint_auto_on": {"zh": "自动播放中", "en": "Auto playing"},
 	"act_choose": {"zh": "你要如何回应？", "en": "How do you respond?"},
 	"act_ask": {"zh": "追问", "en": "Press"},

@@ -1,4 +1,4 @@
-extends Node
+﻿extends Node
 ## 自动化走查 —— 驱动真实场景、截图、断言。
 ##
 ## 用法：
@@ -289,6 +289,24 @@ func run() -> void:
 	var advanced := 0
 	var acts_seen := 0
 	var aff_history := []
+
+	# --- Ctrl 快进：按住时每 SKIP_INTERVAL 秒推进一步，遇到姿态选择要停下
+	var node_before: int = int(game.probe()["node"])
+	var skip_ticks := 0
+	for i in 400:
+		game._tick_fast_skip(0.05, true)
+		skip_ticks += 1
+		if dbox.is_waiting_act():
+			break
+	ok(int(game.probe()["node"]) > node_before,
+		"Ctrl 快进推进剧情 (%d → %d)" % [node_before, int(game.probe()["node"])])
+	ok(dbox.is_waiting_act(), "Ctrl 快进在姿态选择处停下")
+	# 松手后不再自动推进
+	var node_at_pause: int = int(game.probe()["node"])
+	for i in 10:
+		game._tick_fast_skip(0.05, false)
+	ok(int(game.probe()["node"]) == node_at_pause, "松开 Ctrl 后停止推进")
+
 	for step in 900:
 		var pr2: Dictionary = dbox.probe()
 		if bool(pr2["act_visible"]) and int(pr2["act_count"]) > 0:

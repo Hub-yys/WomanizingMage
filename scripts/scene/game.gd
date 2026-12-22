@@ -166,6 +166,38 @@ func _on_chapter_finished() -> void:
 
 
 # --------------------------------------------------------------- 交互
+## 按住 Ctrl 快进 —— 每 SKIP_INTERVAL 秒推进一步：
+##   正在打字 → 先把这句补完；读完 → 立刻下一句。
+## 遇到「姿态三选一」会停下（那是玩家要做的决定，不能替玩家选）；
+## 回顾面板 / 暂停菜单 / 章节结算时也不生效。
+const SKIP_INTERVAL := 0.04
+var _skip_acc := 0.0
+
+
+func _process(delta: float) -> void:
+	_tick_fast_skip(delta, Input.is_key_pressed(KEY_CTRL))
+
+
+func _tick_fast_skip(delta: float, held: bool) -> void:
+	if _ended or _review_open:
+		_skip_acc = 0.0
+		return
+	if _pause_menu != null and is_instance_valid(_pause_menu):
+		_skip_acc = 0.0
+		return
+	if not held:
+		_skip_acc = 0.0
+		return
+	if _dbox == null or _dbox.is_waiting_act():
+		_skip_acc = 0.0
+		return
+	_skip_acc += delta
+	if _skip_acc < SKIP_INTERVAL:
+		return
+	_skip_acc = 0.0
+	_dbox.tap()
+
+
 func _unhandled_input(e: InputEvent) -> void:
 	if _ended:
 		return
