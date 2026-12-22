@@ -137,6 +137,8 @@ func _on_aff_pop(who: String, v: int) -> void:
 
 
 func _on_codex_pop(who: String) -> void:
+	if not Story.in_codex(who):
+		return
 	_toast(I18n.t("codex_unlocked") + "  " + Story.char_name(who), G.QING)
 
 

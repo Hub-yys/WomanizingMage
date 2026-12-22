@@ -17,10 +17,14 @@ enum Tab { CHAR, ITEM, PLACE }
 
 ## 卡片「上立绘 / 下名称」两段式。
 ## 规范要求立绘区 ≥ 卡片高 75%，所以 220 里留 52 给名称（76.4%）。
-const CARD_W := 176.0
-const CARD_H := 220.0
+## 大图卡片：每行 3 个。
+## 立绘区 = CARD_H - NAME_H = 430 - 52 = 378，占卡片高 87.9%（规范要求 ≥75%）。
+const CARD_W := 280.0
+const CARD_H := 400.0
 const NAME_H := 52.0
-const CARD_PAD := 8.0
+const CARD_PAD := 10.0
+## 固定 3 列 —— 用户要求「每行 3 个大图」，不随窗口宽度变
+const GRID_COLS := 3
 
 var _root: VBoxContainer
 var _title_row: HBoxContainer
@@ -30,11 +34,14 @@ var _tab_bar: HBoxContainer
 var _tabs: Array[Button] = []
 var _scroll: ScrollContainer
 var _grid: GridContainer
+var _grid_wrap: Control
+var _grid_center: CenterContainer
 var _empty: Label
 var _back: Button
 
 var _detail: PanelContainer
 var _d_pic: TextureRect
+var _d_pic_alt: TextureRect
 var _d_name: Label
 var _d_meta: Label
 var _d_desc: RichTextLabel
@@ -110,8 +117,14 @@ func _build() -> void:
 		_tabs.append(b)
 
 	# ---- 网格区（固定高度，切 Tab 不跳动）
-	var grid_wrap := Control.new()
-	grid_wrap.custom_minimum_size = Vector2(CARD_W * 4 + 60, CARD_H * 2 + 40)
+	_grid_wrap = Control.new()
+	var grid_wrap: Control = _grid_wrap
+	# 网格区：宽度按 3 列算，高度留 2 行的位置；
+	# 实际高度由 _relayout 按视口再收紧，避免把标题挤出屏幕
+	grid_wrap.custom_minimum_size = Vector2(
+		GRID_COLS * CARD_W + (GRID_COLS - 1) * 16 + 24,
+		CARD_H * 2 + 16 + 8)
+	grid_wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_root.add_child(grid_wrap)
 
 	_scroll = ScrollContainer.new()
@@ -119,10 +132,18 @@ func _build() -> void:
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	grid_wrap.add_child(_scroll)
 
+	# 让网格在横向可用空间里居中，右侧不再留大片空白
+	_grid_center = CenterContainer.new()
+	_grid_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_grid_center.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_scroll.add_child(_grid_center)
+
 	_grid = GridContainer.new()
 	_grid.add_theme_constant_override("h_separation", 12)
 	_grid.add_theme_constant_override("v_separation", 12)
-	_scroll.add_child(_grid)
+	# 网格按内容宽度收（不撑满容器），居中靠父级 CenterContainer
+	_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_grid_center.add_child(_grid)
 
 	_empty = Label.new()
 	_empty.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -212,6 +233,13 @@ func _build_detail() -> void:
 	_d_pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	h.add_child(_d_pic)
 
+	_d_pic_alt = TextureRect.new()
+	_d_pic_alt.custom_minimum_size = Vector2(220, 300)
+	_d_pic_alt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_d_pic_alt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_d_pic_alt.visible = false
+	h.add_child(_d_pic_alt)
+
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -271,18 +299,30 @@ func _relayout() -> void:
 		return
 	var vp := get_viewport_rect().size
 	_root.queue_sort()
-	var item_w := clampf(vp.x * 0.78, 700.0, 1180.0)
+	# 内容宽度 = 恰好放下 3 列卡片 + 列间距 + 两侧各 40 的内边距。
+	# 之前用 max(vp.x*0.86, need) 会让容器比网格宽很多，卡片靠左、右边空一大片。
+	var need := GRID_COLS * CARD_W + (GRID_COLS - 1) * 16 + 80
+	var item_w := clampf(need, 560.0, vp.x - 80.0)
 	_root.custom_minimum_size = Vector2(item_w, 0)
 	await get_tree().process_frame
 
 	var real := _root.get_combined_minimum_size()
+
+	# 整体不能超出视口：网格区让出标题/Tab/返回的高度后，剩余给卡片
+	var reserved := 300.0        # 标题行 + Tab + 返回 + 各部分间距
+	var grid_max := maxf(vp.y - reserved, CARD_H)
+	if _grid_wrap != null:
+		_grid_wrap.custom_minimum_size.y = clampf(
+			_grid_wrap.custom_minimum_size.y, CARD_H, grid_max)
+		_root.queue_sort()
+		await get_tree().process_frame
+		real = _root.get_combined_minimum_size()
+
 	_root.size = Vector2(maxf(real.x, item_w), real.y)
 	_root.position = ((vp - _root.size) * 0.5).round()
 
-	# 列数从同一个 item_width 推导（规范 §6.3.3.1：不得另算一套宽度）
-	var usable := item_w - 24.0
-	var cols := int(floor((usable + 12.0) / (CARD_W + 12.0)))
-	_grid.columns = clampi(cols, 2, 6)
+	# 固定 3 列（用户要求：每行 3 个大图立绘）
+	_grid.columns = GRID_COLS
 
 	if _detail != null and _detail.visible:
 		_detail.queue_sort()
@@ -298,6 +338,8 @@ func _char_ids() -> Array[String]:
 	var unmet: Array[String] = []
 	for who in Story.characters.keys():
 		var w := String(who)
+		if not Story.in_codex(w):
+			continue
 		if GameState.has_codex(w):
 			met.append(w)
 		else:
@@ -331,6 +373,8 @@ func _count(tab: int) -> Vector2i:
 	match tab:
 		Tab.CHAR:
 			for w in Story.characters.keys():
+				if not Story.in_codex(String(w)):
+					continue
 				total += 1
 				if GameState.has_codex(String(w)):
 					met += 1
@@ -347,7 +391,15 @@ func _count(tab: int) -> Vector2i:
 	return Vector2i(met, total)
 
 
+## 图鉴全部直接展示，不再用明暗区分「是否结识」。
+## 用户明确要求：像展示墙一样全亮，玩家一进来就能看到所有人物与道具。
+## 进度数字（12/14）仍然统计，只是**不影响卡片外观**。
 func _is_unlocked(tab: int, id: String) -> bool:
+	return true
+
+
+## 真实解锁状态，只用于计数，不用于渲染
+func _really_unlocked(tab: int, id: String) -> bool:
 	match tab:
 		Tab.CHAR: return GameState.has_codex(id)
 		Tab.ITEM: return GameState.has_item(id)
@@ -440,9 +492,9 @@ func _card(tab: int, id: String) -> Control:
 	elif tex != null:
 		# 未解锁：剪影（压成暗色）
 		pic.texture = tex
-		pic.modulate = Color(0.10, 0.11, 0.14, 1.0)
+		pic.modulate = Color.WHITE
 	elif not unlocked:
-		pic.modulate = Color(0.10, 0.11, 0.14, 1.0)
+		pic.modulate = Color.WHITE
 	col.add_child(pic)
 
 	var nl := Label.new()
@@ -450,8 +502,8 @@ func _card(tab: int, id: String) -> Control:
 	nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nl.add_theme_font_override("font", G.serif())
-	nl.add_theme_font_size_override("font_size", G.FS_TINY)
-	nl.add_theme_color_override("font_color", G.MI_BAI if unlocked else G.DIM)
+	nl.add_theme_font_size_override("font_size", G.FS_SMALL)
+	nl.add_theme_color_override("font_color", G.MI_BAI)
 	nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(nl)
 	return b
@@ -559,7 +611,8 @@ func _label_of(tab: int, id: String, unlocked: bool) -> String:
 func _open_detail(tab: int, id: String, unlocked: bool) -> void:
 	_selected = id
 	_d_pic.texture = _art_of(tab, id)
-	_d_pic.modulate = Color.WHITE if unlocked else Color(0.1, 0.11, 0.14, 1.0)
+	_d_pic.modulate = Color.WHITE
+	_show_alt(tab, id, unlocked)
 
 	if not unlocked:
 		_d_name.text = I18n.t("codex_locked")
@@ -601,6 +654,24 @@ func _open_detail(tab: int, id: String, unlocked: bool) -> void:
 	await _relayout()
 	var tw := create_tween()
 	tw.tween_property(_detail, "modulate:a", 1.0, 0.18)
+
+
+## 角色有第二版立绘（portrait_alt，如丝碧的胎记 → 无瑕）时，详情里把另一版并排展示
+func _show_alt(tab: int, id: String, unlocked: bool) -> void:
+	_d_pic_alt.visible = false
+	if tab != Tab.CHAR:
+		return
+	var cd := Story.char_data(id)
+	var alt := String(cd.get("portrait_alt", ""))
+	if alt == "":
+		return
+	var other := alt if Story.portrait_id(id) != alt else String(cd.get("portrait", id))
+	var tex := G.tex(G.P_PORTRAIT() + other + ".png")
+	if tex == null:
+		return
+	_d_pic_alt.texture = tex
+	_d_pic_alt.modulate = Color.WHITE
+	_d_pic_alt.visible = true
 
 
 # --------------------------------------------------------------- 文案

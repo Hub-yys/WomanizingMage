@@ -5,11 +5,11 @@
 
 1. **已经是国风玄幻厚绘**，不需要再过 `grade.py` 调色（调了反而破坏质感）
 2. **深色背景**（左上角 RGB≈5），不是白底，抠图无意义 —— 正好用椭圆暗角出画
-3. **右下角有「AI生成」水印**，必须先裁掉
+3. 水印已在 `fengliu_assets/_remove_watermark.py` 里去掉，这里不再裁角
 
 ## 流程
 
-    裁水印 → 按内容包围盒裁紧 → 等比缩放底对齐 → 椭圆暗角出画 → 输出 760×1140
+    等比缩放底对齐 → 椭圆暗角出画 → 输出 760×1140
 
 ## 与 `fullbody_pipeline.py` 的区别
 
@@ -34,17 +34,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DST = os.path.join(ROOT, "assets", "fantasy", "portrait")
 
 OUT_W, OUT_H = 760, 1140
-EDGE_DARK = np.array([0.052, 0.058, 0.070], dtype=np.float32)
 FEATHER = 24
+FOOT_FADE = 10
 
 # 椭圆遮罩（相对画幅）。半径必须 < 0.5，否则边界落在画布外、四边不归零 → 灰方框
 CX, CY = 0.50, 0.46
 RX, RY = 0.43, 0.49
 SOFT = 1.22
-
-# 水印裁切（右下角），按源图宽高的比例
-WM_W = 0.16
-WM_H = 0.055
 
 # Qoder 文件名 → 游戏角色 id
 MAP = {
@@ -57,13 +53,31 @@ MAP = {
     "ximenwuhen": "ximen_wuhen",
     "wushuang": "wushuang",
     "yufeng": "yufeng",
+    "fengling": "feng_ling",
+    "shuiruoyan": "shui_ruoyan",
+    "xiaoyi": "xiao_yi",
+    "nangongxiangyun": "nangong_xiangyun",
+    "odin": "archmage_odin",
+    "gareth": "knight_gareth",
+    "bob": "merchant_bob",
+    "thugleader": "thug_leader",
+    "elfqueen": "elf_queen",
+    "yinyin": "yinyin",
+    "beitangyu": "beitang_yu",
+    "beisha": "beisha",
+    "nalanruyue": "nalan_ruyue",
+    "nalanrumeng": "nalan_rumeng",
+    "liuli": "liuli",
+    "muhanyan": "mu_hanyan",
+    "mujingjing": "mu_jingjing",
+    "shaman": "shaman",
+    "mitier": "mitier",
+    "lianxin": "lianxin",
+    "velbella": "velbella",
+    "mixini": "mixini",
+    "moyun": "moyun",
+    "xiya": "xiya",
 }
-
-
-def crop_watermark(im):
-    """裁掉右下角的「AI生成」水印。"""
-    w, h = im.size
-    return im.crop((0, 0, int(w * (1.0 - WM_W)), int(h * (1.0 - WM_H))))
 
 
 def oval_alpha(w, h):
@@ -95,7 +109,6 @@ def oval_alpha(w, h):
 
 def compose(src_path, dst_path):
     im = Image.open(src_path).convert("RGBA")
-    im = crop_watermark(im)
 
     # 等比缩放到画布，底对齐，留 1% 呼吸
     pad = int(OUT_H * 0.01)
@@ -115,8 +128,18 @@ def compose(src_path, dst_path):
     am = Image.fromarray((a * 255).astype(np.uint8)).filter(
         ImageFilter.GaussianBlur(FEATHER))
     a = np.asarray(am, dtype=np.float32) / 255.0
-    # 羽化后重新保证脚不被切
-    a[-pad - 3:, :] = np.maximum(a[-pad - 3:, :], base_a[-pad - 3:, :])
+    # 羽化后重新保证脚不被切 —— 只恢复脚所在的中央带：
+    # 整条底边都恢复的话，源图最底下那条雾线会横贯整张立绘，在深色底上很显眼
+    xx = np.arange(OUT_W, dtype=np.float32) / OUT_W
+    foot_x = np.clip((0.26 - np.abs(xx - 0.5)) / 0.10, 0.0, 1.0)
+    a[-pad - 3:, :] = np.maximum(a[-pad - 3:, :],
+                                 base_a[-pad - 3:, :] * foot_x[None, :])
+
+    # 恢复出来的那几行是硬边的，深色地面会在亮底上留下一条笔直的横线。
+    # 让内容在最后 FOOT_FADE 行里向下淡出，脚还在（脚底离底边有一截地面）。
+    yy = np.arange(OUT_H, dtype=np.float32)
+    ramp = np.clip((OUT_H - pad - 1 - yy) / FOOT_FADE, 0.0, 1.0)
+    a = a * (ramp * ramp * (3 - 2 * ramp))[:, None]
 
     # 颜色随 alpha 压向**纯黑**：
     # 源图背景是深灰雾（亮度 30~42），压向 EDGE_DARK(≈14) 仍会在亮底上留灰环。

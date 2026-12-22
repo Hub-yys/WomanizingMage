@@ -129,6 +129,11 @@ func char_data(who: String) -> Dictionary:
 	return characters.get(who, {})
 
 
+## 该角色是否进图鉴。数据里 `in_codex: false` 的角色只在剧情里出场，不入图鉴。
+func in_codex(who: String) -> bool:
+	return bool(char_data(who).get("in_codex", true))
+
+
 func chapter_list() -> Array:
 	return chapters
 
