@@ -108,51 +108,18 @@ def oval_alpha(w, h):
 
 
 def compose(src_path, dst_path):
-    im = Image.open(src_path).convert("RGBA")
+    """直接使用 Qoder 原图：等比缩放到 760x1140，不裁切、不加遮罩、不动颜色。
 
-    # 等比缩放到画布，底对齐，留 1% 呼吸
-    pad = int(OUT_H * 0.01)
-    s = min(OUT_W / im.width, (OUT_H - pad) / im.height)
-    nw = max(1, int(round(im.width * s)))
-    nh = max(1, int(round(im.height * s)))
-    body = im.resize((nw, nh), Image.LANCZOS)
-
-    canvas = Image.new("RGBA", (OUT_W, OUT_H), (0, 0, 0, 0))
-    canvas.alpha_composite(body, ((OUT_W - nw) // 2, OUT_H - pad - nh))
-
-    arr = np.asarray(canvas, dtype=np.float32) / 255.0
-    rgb = arr[..., :3].copy()
-    base_a = arr[..., 3]
-
-    a = np.minimum(oval_alpha(OUT_W, OUT_H), base_a)
-    am = Image.fromarray((a * 255).astype(np.uint8)).filter(
-        ImageFilter.GaussianBlur(FEATHER))
-    a = np.asarray(am, dtype=np.float32) / 255.0
-    # 羽化后重新保证脚不被切 —— 只恢复脚所在的中央带：
-    # 整条底边都恢复的话，源图最底下那条雾线会横贯整张立绘，在深色底上很显眼
-    xx = np.arange(OUT_W, dtype=np.float32) / OUT_W
-    foot_x = np.clip((0.26 - np.abs(xx - 0.5)) / 0.10, 0.0, 1.0)
-    a[-pad - 3:, :] = np.maximum(a[-pad - 3:, :],
-                                 base_a[-pad - 3:, :] * foot_x[None, :])
-
-    # 恢复出来的那几行是硬边的，深色地面会在亮底上留下一条笔直的横线。
-    # 让内容在最后 FOOT_FADE 行里向下淡出，脚还在（脚底离底边有一截地面）。
-    yy = np.arange(OUT_H, dtype=np.float32)
-    ramp = np.clip((OUT_H - pad - 1 - yy) / FOOT_FADE, 0.0, 1.0)
-    a = a * (ramp * ramp * (3 - 2 * ramp))[:, None]
-
-    # 颜色随 alpha 压向**纯黑**：
-    # 源图背景是深灰雾（亮度 30~42），压向 EDGE_DARK(≈14) 仍会在亮底上留灰环。
-    # 压到 0 之后，半透明区就是纯暗角，任何背景上都干净。
-    k = a[..., None]
-    dark = np.zeros_like(rgb)
-    rgb = np.clip(rgb * k + dark * (1.0 - k), 0.0, 1.0)
-
-    out = np.dstack([(rgb * 255).astype(np.uint8), (a * 255).astype(np.uint8)])
-    img = Image.fromarray(out, "RGBA")
+    v1 曾用「椭圆暗角 + 渐隐到纯黑」把人物边缘做透明 —— 那正是游戏里人物周围
+    那圈黑边的来源。Qoder 的原图是完整的 2:3 插画（自带场景底），按用户要求
+    直接使用原图，不再做任何遮罩。
+    """
+    im = Image.open(src_path).convert("RGB")
+    # 源图 1024x1536 与目标 760x1140 同为 2:3，直接缩放
+    out = im.resize((OUT_W, OUT_H), Image.LANCZOS)
     os.makedirs(os.path.dirname(dst_path), exist_ok=True)
-    img.save(dst_path)
-    return img
+    out.save(dst_path)
+    return out
 
 
 def main():
@@ -178,9 +145,7 @@ def main():
             continue
         dst = os.path.join(DST, MAP[name] + ".png")
         img = compose(src, dst)
-        arr = np.array(img)[..., 3]
-        print("%-16s -> %-14s %s  不透明 %4.1f%%"
-              % (name, os.path.basename(dst), img.size, (arr > 200).mean() * 100))
+        print("%-16s -> %-14s %s" % (name, os.path.basename(dst), img.size))
         ok += 1
 
     print("\n== 导入 %d 张 ==" % ok)
