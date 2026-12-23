@@ -108,18 +108,31 @@ def oval_alpha(w, h):
 
 
 def compose(src_path, dst_path):
-    """直接使用 Qoder 原图：等比缩放到 760x1140，不裁切、不加遮罩、不动颜色。
+    """保留 Qoder 原图的背景，只让边缘渐隐成透明 —— 不压黑、不裁切。
 
-    v1 曾用「椭圆暗角 + 渐隐到纯黑」把人物边缘做透明 —— 那正是游戏里人物周围
-    那圈黑边的来源。Qoder 的原图是完整的 2:3 插画（自带场景底），按用户要求
-    直接使用原图，不再做任何遮罩。
+    两个极端都不对：
+      v1 椭圆遮罩 + 渐隐到纯黑 → 人物四周一圈黑边
+      v2 直接整张原图矩形贴进去 → 四四方方一块，和场景背景打架
+    现在的做法：**alpha 只做「透明度渐隐」，RGB 原样保留**。
+    原图自带的场景底（紫雾、光晕、地面）跟着人物一起淡出，不会再发黑。
     """
     im = Image.open(src_path).convert("RGB")
     # 源图 1024x1536 与目标 760x1140 同为 2:3，直接缩放
-    out = im.resize((OUT_W, OUT_H), Image.LANCZOS)
+    im = im.resize((OUT_W, OUT_H), Image.LANCZOS)
+    rgb = np.asarray(im, dtype=np.float32) / 255.0
+
+    a = oval_alpha(OUT_W, OUT_H)
+    am = Image.fromarray((a * 255).astype(np.uint8)).filter(
+        ImageFilter.GaussianBlur(FEATHER))
+    a = np.asarray(am, dtype=np.float32) / 255.0
+
+    # 注意：这里**不再把颜色乘向黑色**。只改 alpha，原图背景色原样保留。
+    out = np.dstack([(np.clip(rgb, 0, 1) * 255).astype(np.uint8),
+                     (a * 255).astype(np.uint8)])
+    img = Image.fromarray(out, "RGBA")
     os.makedirs(os.path.dirname(dst_path), exist_ok=True)
-    out.save(dst_path)
-    return out
+    img.save(dst_path)
+    return img
 
 
 def main():
