@@ -6,6 +6,7 @@ extends Control
 ## 累积成了什么道、跟谁结了多深。
 
 signal sig_back
+signal sig_next
 
 var _panel: PanelContainer
 var _v: VBoxContainer
@@ -15,6 +16,7 @@ var _dao_row: HBoxContainer
 var _aff_box: VBoxContainer
 var _hint: Label
 var _btn: Button
+var _next_btn: Button
 
 
 func _ready() -> void:
@@ -81,23 +83,35 @@ func _build() -> void:
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_v.add_child(_hint)
 
-	_btn = Button.new()
-	_btn.text = I18n.t("end_back")
-	_btn.custom_minimum_size = Vector2(300, 56)
-	_btn.add_theme_font_override("font", G.serif())
-	_btn.add_theme_font_size_override("font_size", G.FS_BODY)
-	_btn.add_theme_color_override("font_color", G.MI_BAI)
-	_btn.add_theme_color_override("font_hover_color", Color("#fff6e4"))
+	_btn = _mk_btn(I18n.t("end_back"))
+	_btn.pressed.connect(func(): sig_back.emit())
+	_next_btn = _mk_btn(I18n.t("end_next"))
+	_next_btn.pressed.connect(func(): sig_next.emit())
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 20)
+	row.add_child(_next_btn)
+	row.add_child(_btn)
+	var center := CenterContainer.new()
+	center.add_child(row)
+	_v.add_child(center)
+
+
+func _mk_btn(text: String) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(240, 56)
+	b.add_theme_font_override("font", G.serif())
+	b.add_theme_font_size_override("font_size", G.FS_BODY)
+	b.add_theme_color_override("font_color", G.MI_BAI)
+	b.add_theme_color_override("font_hover_color", Color("#fff6e4"))
 	var nsb := G.sb_panel("btn_n.png", 18)
 	var hsb := G.sb_panel("btn_h.png", 18)
 	for st in ["normal", "focus"]:
-		_btn.add_theme_stylebox_override(st, nsb)
+		b.add_theme_stylebox_override(st, nsb)
 	for st in ["hover", "pressed"]:
-		_btn.add_theme_stylebox_override(st, hsb)
-	_btn.pressed.connect(func(): sig_back.emit())
-	var center := CenterContainer.new()
-	center.add_child(_btn)
-	_v.add_child(center)
+		b.add_theme_stylebox_override(st, hsb)
+	return b
 
 
 func _rule() -> Control:
@@ -168,7 +182,13 @@ func open(end_text: String, state: Dictionary, story) -> void:
 		none.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_aff_box.add_child(none)
 
-	_hint.text = I18n.t("end_continue_hint")
+	var next_id: String = story.next_chapter_id()
+	if next_id != "":
+		_next_btn.visible = true
+		_hint.text = I18n.t("end_next") + "　" + story.chapter_title_of(next_id)
+	else:
+		_next_btn.visible = false
+		_hint.text = I18n.t("end_continue_hint")
 	visible = true
 	modulate.a = 0.0
 	_relayout()

@@ -186,6 +186,9 @@ func _relayout() -> void:
 
 # --------------------------------------------------------------- 台词
 func show_line(text: String, who: String) -> void:
+	# 新台词进来时，旧的姿态层必须收起。跳章 / 读档落在姿态节点之后时，
+	# 引擎已经往下走了，姿态层若还盖着，玩家看到的是上一章的选项。
+	_dismiss_act()
 	_has_line = true
 	var disp_name := ""
 	if who != "":
@@ -416,6 +419,21 @@ func _pick(i: int) -> void:
 		_act_btns.clear())
 	_act_opts = []
 	act_chosen.emit(i, o)
+
+
+## 立刻收起姿态层（不走淡出）。新台词 / 跳章时用。
+func _dismiss_act() -> void:
+	if not _waiting_act and not _act_layer.visible:
+		return
+	_waiting_act = false
+	_act_layer.visible = false
+	_act_layer.modulate.a = 1.0
+	for b in _act_btns:
+		if b.get_parent() != null:
+			b.get_parent().remove_child(b)
+		b.queue_free()
+	_act_btns.clear()
+	_act_opts = []
 
 
 func is_waiting_act() -> bool:

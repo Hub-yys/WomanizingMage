@@ -78,6 +78,19 @@ MAP = {
     "mixini": "mixini",
     "moyun": "moyun",
     "xiya": "xiya",
+    "nikai": "nikai",
+    "xiaoqi": "xiao_qi",
+    "liuxu": "liu_xu",
+    "murongshuyu": "murong_shuyu",
+    "dongfangkexin": "dongfang_kexin",
+    "yuhongniang": "yu_hongniang",
+    "anjila": "anjila",
+    "naweiqi": "naweiqi",
+    "yamei": "yamei",
+    "masha": "masha",
+    "fenghuangjiazhu": "fenghuang_jiazhu",
+    "ruyu": "ruyu",
+    "linna": "linna",
 }
 
 

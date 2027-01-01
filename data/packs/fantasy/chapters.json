@@ -4,6 +4,85 @@
     "title": "第一章 · 苍澜学院",
     "subtitle": "雷击之后",
     "file": "res://data/packs/fantasy/story/ch01.json",
-    "shows": ["苍澜大陆", "圣魔学院"]
+    "shows": [
+      "苍澜大陆",
+      "圣魔学院"
+    ]
+  },
+  {
+    "id": "ch02",
+    "title": "第二章 · 精灵森林",
+    "subtitle": "身份曝光",
+    "file": "res://data/packs/fantasy/story/ch02.json",
+    "shows": [
+      "精灵森林",
+      "月亮井"
+    ]
+  },
+  {
+    "id": "ch03",
+    "title": "第三章 · 冰原与遗失之城",
+    "subtitle": "水晶棺",
+    "file": "res://data/packs/fantasy/story/ch03.json",
+    "shows": [
+      "雪关",
+      "冰宫",
+      "遗失之城"
+    ]
+  },
+  {
+    "id": "ch04",
+    "title": "第四章 · 凤凰与北境",
+    "subtitle": "天雷入体",
+    "file": "res://data/packs/fantasy/story/ch04.json",
+    "shows": [
+      "佣兵公会",
+      "纳兰王殿",
+      "雪关"
+    ]
+  },
+  {
+    "id": "ch05",
+    "title": "第五章 · 米亚学院",
+    "subtitle": "女儿身",
+    "file": "res://data/packs/fantasy/story/ch05.json",
+    "shows": [
+      "圣魔学院",
+      "绮香楼",
+      "米亚皇宫"
+    ]
+  },
+  {
+    "id": "ch06",
+    "title": "第六章 · 天魔石与冒险大会",
+    "subtitle": "完整的她",
+    "file": "res://data/packs/fantasy/story/ch06.json",
+    "shows": [
+      "藏书楼",
+      "精灵森林",
+      "冒险大会"
+    ]
+  },
+  {
+    "id": "ch07",
+    "title": "第七章 · 魔界",
+    "subtitle": "迪比斯之女",
+    "file": "res://data/packs/fantasy/story/ch07.json",
+    "shows": [
+      "魔界",
+      "火神之都",
+      "断魂崖"
+    ]
+  },
+  {
+    "id": "ch08",
+    "title": "第八章 · 神界与三个月",
+    "subtitle": "活到它来",
+    "file": "res://data/packs/fantasy/story/ch08.json",
+    "shows": [
+      "断魂崖",
+      "魔界",
+      "星空"
+    ]
   }
 ]

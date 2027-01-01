@@ -49,7 +49,7 @@ const STRINGS := {
 	"end_dao": {"zh": "道心所向", "en": "Path Taken"},
 	"end_aff": {"zh": "羁绊", "en": "Bonds"},
 	"end_back": {"zh": "返回主菜单", "en": "Back to Title"},
-	"end_next": {"zh": "继续", "en": "Continue"},
+	"end_next": {"zh": "下一章", "en": "Next Chapter"},
 	"end_continue_hint": {"zh": "后续章节制作中", "en": "Further chapters in production"},
 	# --- 图鉴
 	"codex_title": {"zh": "人物图鉴", "en": "Character Codex"},

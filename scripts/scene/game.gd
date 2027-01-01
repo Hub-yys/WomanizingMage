@@ -98,6 +98,8 @@ func _wire() -> void:
 
 	_review.closed.connect(_close_review)
 	_end_layer.sig_back.connect(_back_to_title)
+	_end_layer.sig_next.connect(_goto_next_chapter)
+	Story.stage_clear.connect(func(): _cast.clear_all())
 
 
 # --------------------------------------------------------------- 剧本回调
@@ -292,6 +294,23 @@ func _on_lang_changed(_l: String) -> void:
 	_hud.refresh_text()
 
 
+## 章末「下一章」：好感 / 道心 / 图鉴全部带走，只换剧本。
+## 结算页盖住的那几层要还原，否则下一章是瞎的。
+func _goto_next_chapter() -> void:
+	var nid := Story.next_chapter_id()
+	if nid == "":
+		return
+	_end_layer.visible = false
+	_dbox.visible = true
+	_hud.visible = true
+	_toast_layer.visible = true
+	_toast_queue.clear()
+	_ended = false
+	Story.load_chapter(nid)
+	_hud.refresh_all()
+	_dbox.set_auto(_auto)
+
+
 # --------------------------------------------------------------- 飘字
 ## 飘字要「排队」而不是「叠印」：同一时刻最多一条在飞，新的接在后面往上顶。
 ## 之前 codex_pop 与 affinity_pop 挨着触发，两行字直接压成一团。
@@ -354,6 +373,7 @@ func probe() -> Dictionary:
 		"affinity": GameState.affinity.duplicate(),
 		"dao": GameState.dao.duplicate(),
 		"act": Story.act_id(),
+		"chapter": Story.chapter_id(),
 		"node": Story.node_index(),
 		"ended": _ended,
 	}

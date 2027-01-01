@@ -21,6 +21,7 @@ signal paused(ms: int)
 signal act_ended(end_text: String)
 signal chapter_finished()
 signal progressed(chapter: String, act: String, node: int)
+signal stage_clear()          # 载入新章 / 跳幕：表现层应清空立绘与姿态层
 
 ## 剧本包目录；由 G.pack_id 决定，换包即换整套剧情/人物
 func _pack_dir() -> String:
@@ -144,6 +145,24 @@ func first_chapter_id() -> String:
 	return String(chapters[0].get("id", "ch01"))
 
 
+## 当前章的下一章 id；已是最后一章则返回空串
+func next_chapter_id() -> String:
+	var cur := chapter_id()
+	for i in chapters.size():
+		if String(chapters[i].get("id", "")) == cur:
+			if i + 1 < chapters.size():
+				return String(chapters[i + 1].get("id", ""))
+			return ""
+	return ""
+
+
+func chapter_title_of(cid: String) -> String:
+	for c in chapters:
+		if String(c.get("id", "")) == cid:
+			return String(c.get("title", ""))
+	return ""
+
+
 # --------------------------------------------------------------- 开始
 ## chapter_id 空 = 从头；传 act/node 用于读档续播
 func start(chapter_id: String = "", at_act: String = "", at_node: int = -1) -> bool:
@@ -193,6 +212,7 @@ func load_chapter(cid: String, at_act: String = "", at_node: int = -1) -> bool:
 
 	_running = true
 	GameState.set_progress(cid, String(_acts[_act_idx].get("id", "")), _node_idx)
+	stage_clear.emit()
 	_apply_act_header()
 	_play()
 	return true
@@ -279,6 +299,8 @@ func _play() -> void:
 			"item":
 				if GameState.unlock_item(String(n.get("id", ""))):
 					item_pop.emit(String(n.get("id", "")))
+			"flag":
+				GameState.flags[String(n.get("k", ""))] = n.get("v", true)
 			"bg":
 				bg_change.emit(String(n.get("id", "")), String(n.get("fx", "fade")))
 			"bgm":

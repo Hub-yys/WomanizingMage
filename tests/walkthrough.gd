@@ -307,7 +307,9 @@ func run() -> void:
 		game._tick_fast_skip(0.05, false)
 	ok(int(game.probe()["node"]) == node_at_pause, "松开 Ctrl 后停止推进")
 
-	for step in 900:
+	# 步数预算要盖住「最长章 × 每句两拍（打字 + 推进）」。
+	# 第一章扩到 600+ 节点后 900 步走不到章末，这里给到 2400。
+	for step in 2400:
 		var pr2: Dictionary = dbox.probe()
 		if bool(pr2["act_visible"]) and int(pr2["act_count"]) > 0:
 			acts_seen += 1
@@ -355,6 +357,28 @@ func run() -> void:
 	# 结算页有 0.45s 淡入，截图前等它走完，否则截到半透明的中间态
 	await _wait(0.9)
 	await shot("30_chapter_end")
+
+	# --- 下一章入口：结算页必须能把玩家送进下一章，且好感/道心带走
+	var next_id: String = Story.next_chapter_id()
+	ok(next_id != "", "next chapter registered (%s)" % next_id)
+	if next_id != "":
+		var aff_snap := GameState.affinity.duplicate()
+		var dao_snap := GameState.dao.duplicate()
+		game._end_layer.sig_next.emit()
+		await frames(6)
+		ok(Story.chapter_id() == next_id, "advanced into %s" % next_id)
+		ok(not bool(game.probe()["ended"]), "end flag cleared on next chapter")
+		ok(game.probe()["dialogue"]["full"] != "", "next chapter shows a line")
+		var kept := true
+		for k in aff_snap:
+			if int(GameState.affinity.get(k, -1)) != int(aff_snap[k]):
+				kept = false
+		for k in dao_snap:
+			if int(GameState.dao.get(k, -1)) != int(dao_snap[k]):
+				kept = false
+		ok(kept, "affinity + dao carried into next chapter")
+		await shot("31_next_chapter")
+		Story.stop()
 
 	# 道心：断言「至少一条被选中过」而不是「不全相等」——
 	# 若玩家把 ask/listen/strike 各选一遍，三条必然相等，那是对的。

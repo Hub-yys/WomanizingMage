@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://chaptershots01"]
+
+[ext_resource type="Script" path="res://tests/chapter_shots.gd" id="1_cs"]
+
+[node name="ChapterShots" type="Node"]
+
+[node name="Runner" type="Node" parent="."]
+script = ExtResource("1_cs")
