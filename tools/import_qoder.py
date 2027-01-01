@@ -74,6 +74,7 @@ MAP = {
     "mitier": "mitier",
     "lianxin": "lianxin",
     "velbella": "velbella",
+    "siyan": "siyan",
     "mixini": "mixini",
     "moyun": "moyun",
     "xiya": "xiya",
